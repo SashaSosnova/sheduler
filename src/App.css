@@ -1187,6 +1187,19 @@
   border-color: var(--accent);
 }
 
+.calendar-day.exercise-done {
+  background: #d7f0d5;
+  border-color: color-mix(in srgb, #3d9a45 45%, transparent);
+}
+
+.calendar-day.exercise-done .calendar-day-num {
+  color: #1f6b28;
+}
+
+.calendar-day.exercise-done.today {
+  border-color: #2f8a38;
+}
+
 .calendar-day.rest:not(.selected):not(.today) {
   background: #e8eef5;
 }

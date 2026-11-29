@@ -3,14 +3,7 @@ export type DayMode = 'home' | 'outing' | 'cooking'
 /** Per-device role — chosen once at first launch */
 export type UserRole = 'child' | 'parent'
 
-export type TabId =
-  | 'today'
-  | 'progress'
-  | 'calendar'
-  | 'exercises'
-  | 'chew'
-  | 'rewards'
-  | 'settings'
+export type TabId = 'exercises' | 'chew' | 'grades' | 'settings'
 
 export type Exercise = {
   id: string

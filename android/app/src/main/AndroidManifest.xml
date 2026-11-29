@@ -32,7 +32,8 @@
             android:name=".SyncKeepAliveService"
             android:exported="false"
             android:foregroundServiceType="dataSync"
-            android:stopWithTask="true" />
+            android:stopWithTask="true"
+        />
     </application>
 
     <!-- Permissions -->

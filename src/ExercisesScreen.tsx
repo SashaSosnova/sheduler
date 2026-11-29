@@ -1,22 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  ControlCamera,
-  type ControlCameraHandle,
-} from './ControlCamera'
+import { useEffect, useMemo, useState } from 'react'
 import {
   activeExercises,
   applyMustDoFlags,
-  clearExercisesCredit,
   closeOpenWorkoutSession,
-  controlForExerciseOnDate,
-  controlsForDate,
   ensureOpenWorkoutSession,
   exerciseGroupNames,
   formatDuration,
   formatPlayTime,
   groupExercises,
   groupGearNeeds,
-  markExercisesPartialCredit,
+  isExerciseDayDone,
   moveExerciseToPosition,
   normalizeDayLog,
   parseTimerRounds,
@@ -25,18 +18,10 @@ import {
   uid,
   workoutDurationSec,
 } from './data'
-import {
-  getExerciseVideoClips,
-  getExerciseVideoClipsForExercises,
-  removeExerciseVideoClips,
-  saveExerciseVideoClip,
-  shareExerciseVideos,
-  type ExerciseVideoClip,
-} from './exerciseVideo'
 import { stampPerfectAt } from './progress'
 import { playDing } from './sound'
 import { Timer } from './Timer'
-import type { AppData, Exercise, ExerciseControl, WorkoutSession } from './types'
+import type { AppData, Exercise, WorkoutSession } from './types'
 
 type Props = {
   data: AppData
@@ -59,29 +44,11 @@ export function ExercisesScreen({
   const workoutSec = workoutDurationSec(day)
   const groups = useMemo(() => groupExercises(routine), [routine])
   const allDone = total > 0 && doneCount === total
-  const todayControls = controlsForDate(data.exerciseControls, key)
 
   const [activeGroup, setActiveGroup] = useState<string | null>(null)
   const [skippedInPass, setSkippedInPass] = useState<Set<string>>(
     () => new Set(),
   )
-  const [shareBusy, setShareBusy] = useState(false)
-  const [shareHint, setShareHint] = useState<string | null>(null)
-  const [unsentClips, setUnsentClips] = useState<ExerciseVideoClip[]>(() =>
-    getExerciseVideoClips(key),
-  )
-  /** Briefly highlight share after a control block finishes. */
-  const [sharePulse, setSharePulse] = useState(false)
-
-  function refreshUnsentClips() {
-    setUnsentClips(getExerciseVideoClips(key))
-  }
-
-  useEffect(() => {
-    setShareHint(null)
-    setSharePulse(false)
-    setUnsentClips(getExerciseVideoClips(key))
-  }, [key])
 
   const groupItems = useMemo(() => {
     if (!activeGroup) return []
@@ -136,13 +103,11 @@ export function ExercisesScreen({
     let workoutStartedAt = day.workoutStartedAt
     let workoutFinishedAt = day.workoutFinishedAt
     let workoutSessions: WorkoutSession[] = day.workoutSessions ?? []
-    let exercisePartial = day.exercisePartial
 
     if (!anyDone) {
       workoutStartedAt = null
       workoutFinishedAt = null
       workoutSessions = []
-      exercisePartial = false
     } else {
       if (workoutStartedAt == null) workoutStartedAt = now
       workoutSessions = ensureOpenWorkoutSession(workoutSessions, now)
@@ -151,7 +116,6 @@ export function ExercisesScreen({
       }
       if (everyDone) {
         workoutFinishedAt = workoutFinishedAt ?? now
-        exercisePartial = false
       } else {
         workoutFinishedAt = null
       }
@@ -161,17 +125,16 @@ export function ExercisesScreen({
       playDing()
     }
 
-    const keepPartialStar = exercisePartial && anyDone && !everyDone
     commitDay({
       exercisesDone,
       timersHonored,
       workoutStartedAt,
       workoutFinishedAt,
       workoutSessions,
-      exercisePartial,
+      exercisePartial: false,
       ...applyMustDoFlags(
         day,
-        { exercise: everyDone || keepPartialStar },
+        { exercise: everyDone },
         everyDone ? (workoutFinishedAt ?? now) : now,
       ),
     })
@@ -198,17 +161,6 @@ export function ExercisesScreen({
     })
 
     if (everyDone || groupFullyDone || remainingInPass.length === 0) {
-      if (groupFullyDone && activeGroup) {
-        const blockClips = getExerciseVideoClipsForExercises(
-          groupItems.map((e) => e.id),
-          key,
-        )
-        if (blockClips.length > 0) {
-          refreshUnsentClips()
-          setSharePulse(true)
-          setShareHint(null)
-        }
-      }
       setActiveGroup(null)
       setSkippedInPass(new Set())
     }
@@ -246,75 +198,8 @@ export function ExercisesScreen({
   }
 
   function openGroup(group: string) {
-    setSharePulse(false)
     setActiveGroup(group)
     setSkippedInPass(new Set())
-  }
-
-  function markControlFilmed(controlId: string) {
-    onChange({
-      ...data,
-      exerciseControls: (data.exerciseControls ?? []).map((c) =>
-        c.id === controlId ? { ...c, filmed: true } : c,
-      ),
-    })
-  }
-
-  async function handleControlVideo(
-    exercise: Exercise,
-    controlId: string,
-    blob: Blob | null,
-  ) {
-    if (!blob || blob.size === 0) return
-    await saveExerciseVideoClip({
-      exerciseId: exercise.id,
-      exerciseName: exercise.name,
-      blob,
-    })
-    refreshUnsentClips()
-    markControlFilmed(controlId)
-  }
-
-  async function sendUnsentVideos() {
-    const clips = getExerciseVideoClips(key)
-    if (clips.length === 0) {
-      setShareHint('Нет записанных видео')
-      refreshUnsentClips()
-      return
-    }
-    setShareBusy(true)
-    setShareHint(null)
-    try {
-      const result = await shareExerciseVideos(clips)
-      // Keep clips on cancel / share / download — Android often reports
-      // success even when the sheet was dismissed. User clears explicitly.
-      if (result === 'cancelled') {
-        setShareHint('Отменено — можно отправить снова')
-      } else if (result === 'downloaded') {
-        setShareHint('Файл скачан — можно отправить снова или убрать')
-      } else {
-        setShareHint('Если отправила — можно убрать из списка')
-      }
-      refreshUnsentClips()
-    } catch (err) {
-      setShareHint(
-        err instanceof Error ? err.message : 'Не удалось отправить видео',
-      )
-      refreshUnsentClips()
-    } finally {
-      setShareBusy(false)
-    }
-  }
-
-  function clearUnsentVideos() {
-    const clips = getExerciseVideoClips(key)
-    removeExerciseVideoClips(
-      clips.map((c) => c.id),
-      key,
-    )
-    refreshUnsentClips()
-    setSharePulse(false)
-    setShareHint(null)
   }
 
   if (readOnly) {
@@ -328,44 +213,31 @@ export function ExercisesScreen({
         total={total}
         workoutSec={workoutSec}
         groups={groups}
-        todayControls={todayControls}
       />
     )
   }
 
-  const currentControl = current
-    ? controlForExerciseOnDate(data.exerciseControls, key, current.id)
-    : undefined
   const showTime =
     workoutSec != null &&
-    (allDone ||
-      day.exercisePartial ||
-      (day.workoutSessions?.length ?? 0) > 0)
+    (allDone || (day.workoutSessions?.length ?? 0) > 0)
 
   return (
     <div className="screen ex-wizard-screen">
       <header className="screen-head">
         <div className="screen-head-row">
-          <p className="eyebrow">Зарядка · ДЗ №34</p>
+          <p className="eyebrow">Зарядка · ДЗ №37</p>
         </div>
         <h1>Комплекс упражнений</h1>
         <p className="sub">
           {allDone
             ? `Готово · ${total} из ${total}`
-            : day.exercisePartial
-              ? `Частично · ${doneCount} из ${total}`
-              : `${doneCount} из ${total}`}
+            : `${doneCount} из ${total}`}
         </p>
         {showTime ? (
           <p className="sub workout-time">
-            {allDone || day.exercisePartial
+            {allDone
               ? `Сегодня зарядка заняла ${formatPlayTime(workoutSec!)}`
               : `Чистое время · ${formatPlayTime(workoutSec!)}`}
-          </p>
-        ) : null}
-        {todayControls.some((c) => !c.filmed) ? (
-          <p className="sub ex-control-today-hint">
-            Сегодня контроль — снять упражнение на видео
           </p>
         ) : null}
       </header>
@@ -390,16 +262,6 @@ export function ExercisesScreen({
           <p className="ex-wizard-complete-sub">
             Все {total} упражнений отмечены. Можно отдыхать.
           </p>
-          {unsentClips.length > 0 ? (
-            <ControlVideoShare
-              clips={unsentClips}
-              busy={shareBusy}
-              hint={shareHint}
-              pulse={sharePulse}
-              onSend={() => void sendUnsentVideos()}
-              onClear={clearUnsentVideos}
-            />
-          ) : null}
         </div>
       ) : activeGroup && current ? (
         <>
@@ -416,21 +278,9 @@ export function ExercisesScreen({
             exercise={current}
             step={currentIndexInGroup + 1}
             total={groupItems.length}
-            control={currentControl}
             onDone={() => markDone(current, false)}
             onTimerDone={() => markDone(current, true)}
             onSkip={skipCurrent}
-            onControlVideo={
-              currentControl && !currentControl.filmed
-                ? (blob) =>
-                    handleControlVideo(current, currentControl.id, blob)
-                : undefined
-            }
-            onControlFilmed={
-              currentControl && !currentControl.filmed
-                ? () => markControlFilmed(currentControl.id)
-                : undefined
-            }
           />
         </>
       ) : (
@@ -438,64 +288,8 @@ export function ExercisesScreen({
           groups={groups}
           exercisesDone={day.exercisesDone}
           onPick={openGroup}
-          shareClips={unsentClips}
-          shareBusy={shareBusy}
-          shareHint={shareHint}
-          sharePulse={sharePulse}
-          onShare={() => void sendUnsentVideos()}
-          onClearShare={clearUnsentVideos}
         />
       )}
-    </div>
-  )
-}
-
-function ControlVideoShare({
-  clips,
-  busy,
-  hint,
-  pulse,
-  onSend,
-  onClear,
-}: {
-  clips: ExerciseVideoClip[]
-  busy: boolean
-  hint: string | null
-  pulse?: boolean
-  onSend: () => void
-  onClear: () => void
-}) {
-  const countLabel =
-    clips.length === 1
-      ? '1 запись'
-      : clips.length < 5
-        ? `${clips.length} записи`
-        : `${clips.length} записей`
-  const names = clips.map((c) => c.exerciseName).join(', ')
-
-  return (
-    <div className={`ex-control-share${pulse ? ' is-pulse' : ''}`}>
-      <button
-        type="button"
-        className="btn primary wide"
-        disabled={busy}
-        onClick={onSend}
-      >
-        {busy ? 'Открываю…' : 'Отправить видео'}
-      </button>
-      <p className="ex-control-share-meta">
-        {countLabel}
-        {names ? ` · ${names}` : ''}
-      </p>
-      {hint ? <p className="ex-control-share-hint">{hint}</p> : null}
-      <button
-        type="button"
-        className="btn wide muted-btn"
-        disabled={busy}
-        onClick={onClear}
-      >
-        Убрать из списка
-      </button>
     </div>
   )
 }
@@ -504,43 +298,14 @@ function BlockPicker({
   groups,
   exercisesDone,
   onPick,
-  shareClips,
-  shareBusy,
-  shareHint,
-  sharePulse,
-  onShare,
-  onClearShare,
 }: {
   groups: ReturnType<typeof groupExercises>
   exercisesDone: Record<string, boolean>
   onPick: (group: string) => void
-  shareClips: ExerciseVideoClip[]
-  shareBusy: boolean
-  shareHint: string | null
-  sharePulse: boolean
-  onShare: () => void
-  onClearShare: () => void
 }) {
   return (
     <div className="ex-block-picker">
-      <p className="ex-block-picker-hint">
-        Выбери блок — можно в любом порядке. Паузы между блоками в время не
-        входят.
-      </p>
-      {shareClips.length > 0 ? (
-        <div
-          className={`card ex-wizard-card ex-control-share-card${sharePulse ? ' is-pulse' : ''}`}
-        >
-          <p className="ex-control-share-title">Видео контроля</p>
-          <ControlVideoShare
-            clips={shareClips}
-            busy={shareBusy}
-            hint={shareHint}
-            onSend={onShare}
-            onClear={onClearShare}
-          />
-        </div>
-      ) : null}
+      <p className="ex-block-picker-hint">Выбери блок</p>
       <ul className="ex-block-list">
         {groups.map(({ group, items }) => {
           const done = items.filter((e) => exercisesDone[e.id]).length
@@ -589,71 +354,20 @@ function WizardStep({
   exercise,
   step,
   total,
-  control,
   onDone,
   onTimerDone,
   onSkip,
-  onControlVideo,
-  onControlFilmed,
 }: {
   exercise: Exercise
   step: number
   total: number
-  control?: ExerciseControl
   onDone: () => void
   onTimerDone: () => void
   onSkip?: () => void
-  onControlVideo?: (blob: Blob | null) => void | Promise<void>
-  onControlFilmed?: () => void
 }) {
   const note = exercise.notes.trim()
   const hasTimer = exercise.durationSec > 0
   const rounds = hasTimer ? parseTimerRounds(exercise.reps) : 1
-  const needsFilm = Boolean(control && !control.filmed)
-  const cameraRef = useRef<ControlCameraHandle | null>(null)
-  const [finishing, setFinishing] = useState(false)
-  const [cameraFailed, setCameraFailed] = useState(false)
-  const [needRecordHint, setNeedRecordHint] = useState(false)
-
-  async function finish(withTimer: boolean) {
-    if (finishing) return
-    setFinishing(true)
-    try {
-      if (needsFilm && onControlVideo) {
-        if (!cameraRef.current?.isRecording()) {
-          setNeedRecordHint(true)
-          setFinishing(false)
-          return
-        }
-        setNeedRecordHint(false)
-        let blob: Blob | null = null
-        try {
-          blob = (await cameraRef.current?.stopAndGetBlob()) ?? null
-        } catch {
-          blob = null
-        }
-        if (blob && blob.size > 0) {
-          await onControlVideo(blob)
-        } else {
-          setCameraFailed(true)
-          setFinishing(false)
-          return
-        }
-      }
-      if (withTimer) onTimerDone()
-      else onDone()
-    } catch {
-      setCameraFailed(true)
-      setFinishing(false)
-    }
-  }
-
-  function continueWithoutVideo() {
-    if (finishing) return
-    onControlFilmed?.()
-    if (hasTimer) onTimerDone()
-    else onDone()
-  }
 
   return (
     <div className="card ex-wizard-card">
@@ -662,39 +376,6 @@ function WizardStep({
       </p>
       <p className="ex-wizard-group">{exercise.group}</p>
       <h2 className="ex-wizard-name">{exercise.name}</h2>
-      {needsFilm ? (
-        <>
-          <ControlCamera
-            ref={cameraRef}
-            active
-            onError={() => setCameraFailed(true)}
-          />
-          <div className="ex-control-badge">
-            <p className="ex-control-badge-title">Контроль · запись</p>
-            <p className="ex-control-badge-sub">
-              Сначала поставь камеру, потом нажми «Начать запись». После блока
-              можно отправить видео.
-            </p>
-            {needRecordHint ? (
-              <p className="ex-control-badge-warn">
-                Сначала нажми «Начать запись», потом делай упражнение
-              </p>
-            ) : null}
-            {cameraFailed ? (
-              <button
-                type="button"
-                className="btn primary"
-                style={{ marginTop: 10 }}
-                onClick={continueWithoutVideo}
-              >
-                Отметить без видео и продолжить
-              </button>
-            ) : null}
-          </div>
-        </>
-      ) : control?.filmed ? (
-        <p className="pill ex-control-done-pill">Контроль снят ✓</p>
-      ) : null}
       {note ? <p className="ex-wizard-desc">{note}</p> : null}
 
       <div className="ex-wizard-meta">
@@ -716,25 +397,15 @@ function WizardStep({
           persistKey={exercise.id}
           seconds={exercise.durationSec}
           rounds={rounds}
-          onFinish={() => void finish(true)}
+          onFinish={onTimerDone}
         />
       ) : (
-        <button
-          type="button"
-          className="btn primary wide"
-          disabled={finishing}
-          onClick={() => void finish(false)}
-        >
-          {finishing ? 'Сохраняю…' : 'Сделано'}
+        <button type="button" className="btn primary wide" onClick={onDone}>
+          Сделано
         </button>
       )}
       {onSkip ? (
-        <button
-          type="button"
-          className="btn wide muted-btn"
-          disabled={finishing}
-          onClick={onSkip}
-        >
+        <button type="button" className="btn wide muted-btn" onClick={onSkip}>
           Пропустить
         </button>
       ) : null}
@@ -751,7 +422,6 @@ function ParentExerciseScreen({
   total,
   workoutSec,
   groups,
-  todayControls,
 }: {
   data: AppData
   onChange: (next: AppData) => void
@@ -761,25 +431,65 @@ function ParentExerciseScreen({
   total: number
   workoutSec: number | null
   groups: ReturnType<typeof groupExercises>
-  todayControls: ExerciseControl[]
 }) {
   const [addOpen, setAddOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   /** New exercise kept local until first Save (with order). */
   const [draftExercise, setDraftExercise] = useState<Exercise | null>(null)
-  const [controlOpen, setControlOpen] = useState(false)
-  const [controlIds, setControlIds] = useState<string[]>([])
-  const [controlDate, setControlDate] = useState(dayKey)
   const groupOptions = exerciseGroupNames(data.exercises)
-  const active = activeExercises(data.exercises)
   const manageGroups = useMemo(
     () => groupExercises(data.exercises),
     [data.exercises],
   )
-  const controlPickerGroups = useMemo(
-    () => groupExercises(active),
-    [active],
-  )
+  const [monthCursor, setMonthCursor] = useState(() => {
+    const [y, m] = dayKey.split('-').map(Number)
+    return { year: y, month: m - 1 }
+  })
+  const calendarCells = useMemo(() => {
+    const { year, month } = monthCursor
+    const first = new Date(year, month, 1)
+    const startPad = (first.getDay() + 6) % 7 // Monday-first
+    const daysInMonth = new Date(year, month + 1, 0).getDate()
+    const today = todayKey()
+    const cells: {
+      key: string
+      dayNum: number | null
+      date: string | null
+      done: boolean
+      isToday: boolean
+      future: boolean
+    }[] = []
+    for (let i = 0; i < startPad; i++) {
+      cells.push({
+        key: `pad-${i}`,
+        dayNum: null,
+        date: null,
+        done: false,
+        isToday: false,
+        future: false,
+      })
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const date = todayKey(new Date(year, month, d))
+      cells.push({
+        key: date,
+        dayNum: d,
+        date,
+        done: isExerciseDayDone(data, date),
+        isToday: date === today,
+        future: date > today,
+      })
+    }
+    return cells
+  }, [data, monthCursor])
+  const monthTitle = useMemo(() => {
+    const label = new Date(
+      monthCursor.year,
+      monthCursor.month,
+      1,
+    ).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })
+    return label.charAt(0).toUpperCase() + label.slice(1)
+  }, [monthCursor])
   const editingExercise =
     draftExercise && draftExercise.id === editingId
       ? draftExercise
@@ -820,9 +530,6 @@ function ParentExerciseScreen({
     onChange({
       ...data,
       exercises: data.exercises.filter((e) => e.id !== id),
-      exerciseControls: (data.exerciseControls ?? []).filter(
-        (c) => c.exerciseId !== id,
-      ),
     })
     setEditingId(null)
   }
@@ -840,260 +547,95 @@ function ParentExerciseScreen({
     setEditingId(next.id)
   }
 
-  function toggleControlPick(id: string) {
-    setControlIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    )
-  }
-
-  function assignControls() {
-    if (controlIds.length === 0 || !controlDate) return
-    const existing = data.exerciseControls ?? []
-    const additions: ExerciseControl[] = []
-    for (const exerciseId of controlIds) {
-      const already = existing.some(
-        (c) =>
-          c.exerciseId === exerciseId &&
-          c.date === controlDate &&
-          !c.filmed,
-      )
-      if (already) continue
-      if (additions.some((c) => c.exerciseId === exerciseId)) continue
-      additions.push({
-        id: uid(),
-        exerciseId,
-        date: controlDate,
-        filmed: false,
-      })
-    }
-    if (additions.length === 0) {
-      setControlOpen(false)
-      setControlIds([])
-      return
-    }
-    onChange({
-      ...data,
-      exerciseControls: [...existing, ...additions],
-    })
-    setControlOpen(false)
-    setControlIds([])
-  }
-
-  function removeControl(id: string) {
-    onChange({
-      ...data,
-      exerciseControls: (data.exerciseControls ?? []).filter((c) => c.id !== id),
-    })
-  }
-
-  function toggleControlFilmed(id: string) {
-    onChange({
-      ...data,
-      exerciseControls: (data.exerciseControls ?? []).map((c) =>
-        c.id === id ? { ...c, filmed: !c.filmed } : c,
-      ),
-    })
-  }
-
-  const upcomingControls = (data.exerciseControls ?? [])
-    .filter((c) => c.date >= dayKey)
-    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
-
   return (
     <div className="screen">
       <header className="screen-head">
         <div className="screen-head-row">
-          <p className="eyebrow">Родитель</p>
+          <p className="eyebrow">Родитель · ДЗ №37</p>
         </div>
         <h1>Зарядка</h1>
         <p className="sub">
           Сегодня {doneCount} из {total}
-          {day.exercisePartial && doneCount < total
-            ? ' · частично'
-            : day.mustDo.exercise &&
-                (doneCount === 0 ||
-                  (total > 0 && doneCount === total && workoutSec == null))
-              ? ' · отметил родитель'
-              : ''}
+          {day.mustDo.exercise &&
+          (doneCount === 0 ||
+            (total > 0 && doneCount === total && workoutSec == null))
+            ? ' · отметил родитель'
+            : ''}
         </p>
         {workoutSec != null &&
-        (doneCount === total ||
-          day.exercisePartial ||
-          (day.workoutSessions?.length ?? 0) > 0) ? (
+        (doneCount === total || (day.workoutSessions?.length ?? 0) > 0) ? (
           <p className="sub workout-time">
             Сегодня зарядка заняла {formatPlayTime(workoutSec)}
           </p>
         ) : null}
       </header>
 
-      {total > 0 && doneCount < total ? (
-        <section className="card">
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={Boolean(day.exercisePartial && day.mustDo.exercise)}
-              onChange={() => {
-                const next =
-                  day.exercisePartial && day.mustDo.exercise
-                    ? clearExercisesCredit(day)
-                    : markExercisesPartialCredit(day)
-                onChange({
-                  ...data,
-                  days: {
-                    ...data.days,
-                    [dayKey]: stampPerfectAt(
-                      day,
-                      next,
-                      schoolDayPlanFromData(data),
-                    ),
-                  },
-                })
-              }}
-            />
-            <span>
-              Частичный зачёт
-              <span className="hint">
-                {' '}
-                — звезда за зарядку без полного комплекса
-              </span>
-            </span>
-          </label>
-        </section>
-      ) : null}
-
       <section className="card">
         <div className="card-title-row">
-          <h2>Контроль (видео)</h2>
-          <button
-            type="button"
-            className="pill muted"
-            onClick={() => {
-              setControlDate(dayKey)
-              setControlIds([])
-              setControlOpen((v) => !v)
-            }}
-          >
-            {controlOpen ? 'Скрыть' : 'Назначить'}
-          </button>
-        </div>
-        {todayControls.length > 0 ? (
-          <ul className="check-list" style={{ marginTop: 8 }}>
-            {todayControls.map((c) => {
-              const name =
-                data.exercises.find((e) => e.id === c.exerciseId)?.name ??
-                c.exerciseId
-              return (
-                <li key={c.id}>
-                  <div className="check-row with-action">
-                    <label className="check-row-main">
-                      <input
-                        type="checkbox"
-                        checked={c.filmed}
-                        onChange={() => toggleControlFilmed(c.id)}
-                      />
-                      <span className={c.filmed ? 'is-done' : undefined}>
-                        Сегодня · {name}
-                      </span>
-                    </label>
-                    <button
-                      type="button"
-                      className="icon-btn"
-                      aria-label="Удалить"
-                      onClick={() => removeControl(c.id)}
-                    >
-                      ×
-                    </button>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        ) : (
-          <p className="hint">Сегодня контроля нет</p>
-        )}
-        {upcomingControls.filter((c) => c.date !== dayKey).length > 0 ? (
-          <ul className="calendar-exercise-list" style={{ marginTop: 10 }}>
-            {upcomingControls
-              .filter((c) => c.date !== dayKey)
-              .map((c) => {
-                const name =
-                  data.exercises.find((e) => e.id === c.exerciseId)?.name ??
-                  c.exerciseId
-                return (
-                  <li key={c.id} className={c.filmed ? 'done' : ''}>
-                    {c.date} · {name}
-                    {c.filmed ? ' · снято' : ''}
-                    <button
-                      type="button"
-                      className="linkish"
-                      style={{ marginLeft: 8 }}
-                      onClick={() => removeControl(c.id)}
-                    >
-                      убрать
-                    </button>
-                  </li>
-                )
-              })}
-          </ul>
-        ) : null}
-        {controlOpen ? (
-          <div className="ex-control-form">
-            <label className="field">
-              <span>Дата съёмки</span>
-              <input
-                type="date"
-                value={controlDate}
-                onChange={(e) => setControlDate(e.target.value)}
-              />
-            </label>
-            <p className="hint">Отметь одно или несколько упражнений</p>
-            <div className="ex-control-pick">
-              {controlPickerGroups.map(({ group, items }) => (
-                <div key={group} className="ex-control-pick-group">
-                  <p className="ex-control-pick-title">{group}</p>
-                  <ul className="check-list">
-                    {items.map((ex) => {
-                      const checked = controlIds.includes(ex.id)
-                      return (
-                        <li key={ex.id}>
-                          <label className="check-row">
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleControlPick(ex.id)}
-                            />
-                            <span>{ex.name}</span>
-                          </label>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                </div>
-              ))}
-            </div>
-            <div className="row-gap" style={{ marginTop: 4 }}>
-              <button
-                type="button"
-                className="btn primary"
-                disabled={controlIds.length === 0 || !controlDate}
-                onClick={assignControls}
-              >
-                {controlIds.length > 1
-                  ? `Назначить контроль (${controlIds.length})`
-                  : 'Назначить контроль'}
-              </button>
-              {controlIds.length > 0 ? (
-                <button
-                  type="button"
-                  className="btn ghost"
-                  onClick={() => setControlIds([])}
-                >
-                  Сбросить выбор
-                </button>
-              ) : null}
-            </div>
+          <h2>Календарь</h2>
+          <div className="row-gap">
+            <button
+              type="button"
+              className="calendar-nav"
+              aria-label="Предыдущий месяц"
+              onClick={() =>
+                setMonthCursor((prev) => {
+                  const d = new Date(prev.year, prev.month - 1, 1)
+                  return { year: d.getFullYear(), month: d.getMonth() }
+                })
+              }
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              className="calendar-nav"
+              aria-label="Следующий месяц"
+              onClick={() =>
+                setMonthCursor((prev) => {
+                  const d = new Date(prev.year, prev.month + 1, 1)
+                  return { year: d.getFullYear(), month: d.getMonth() }
+                })
+              }
+            >
+              ›
+            </button>
           </div>
-        ) : null}
+        </div>
+        <p className="hint" style={{ marginTop: 4 }}>
+          {monthTitle} · зелёный = зарядка сделана
+        </p>
+        <div className="calendar-weekdays" aria-hidden>
+          {['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'].map((w) => (
+            <span key={w}>{w}</span>
+          ))}
+        </div>
+        <div className="calendar-grid" role="grid" aria-label="Календарь зарядки">
+          {calendarCells.map((cell) =>
+            cell.dayNum == null ? (
+              <div key={cell.key} className="calendar-day out" />
+            ) : (
+              <div
+                key={cell.key}
+                className={[
+                  'calendar-day',
+                  cell.done ? 'exercise-done' : '',
+                  cell.isToday ? 'today' : '',
+                  cell.future ? 'future' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                aria-label={
+                  cell.done
+                    ? `${cell.dayNum}, зарядка сделана`
+                    : String(cell.dayNum)
+                }
+              >
+                <span className="calendar-day-num">{cell.dayNum}</span>
+              </div>
+            ),
+          )}
+        </div>
       </section>
 
       <div className="parent-ex-groups">
@@ -1110,11 +652,6 @@ function ParentExerciseScreen({
               <ul className="parent-ex-list">
                 {items.map((ex) => {
                   const checked = Boolean(day.exercisesDone[ex.id])
-                  const control = controlForExerciseOnDate(
-                    data.exerciseControls,
-                    dayKey,
-                    ex.id,
-                  )
                   return (
                     <li
                       key={ex.id}
@@ -1122,16 +659,7 @@ function ParentExerciseScreen({
                     >
                       <label className="parent-ex-item">
                         <input type="checkbox" checked={checked} disabled />
-                        <span className="ex-name">
-                          {ex.name}
-                          {control ? (
-                            <span className="ex-control-inline">
-                              {control.filmed
-                                ? ' · контроль снят'
-                                : ' · контроль'}
-                            </span>
-                          ) : null}
-                        </span>
+                        <span className="ex-name">{ex.name}</span>
                       </label>
                     </li>
                   )

@@ -1,7 +1,3 @@
-import {
-  REMINDERS,
-  formatReminderTime,
-} from './notifications'
 import { FamilySyncCard } from './FamilySyncCard'
 import type { FamilyStatus } from './familySync'
 import type { UserRole } from './types'
@@ -10,20 +6,6 @@ type Props = {
   role: UserRole
   family: FamilyStatus
   firebaseReady: boolean
-  notificationsEnabled: boolean
-  notificationsSupported: boolean
-  notificationsBusy: boolean
-  notificationsDenied: boolean
-  onToggleNotifications: (enabled: boolean) => void
-  parentAlertsEnabled: boolean
-  parentAlertsBusy: boolean
-  parentAlertsDenied: boolean
-  parentAlertsSupported: boolean
-  childName: string
-  parentLabel: string
-  onToggleParentAlerts: (enabled: boolean) => void
-  onChangeChildName: (name: string) => void
-  onChangeParentLabel: (label: string) => void
   onCreateFamily: () => Promise<void>
   onJoinFamily: (code: string) => Promise<void>
   onLeaveFamily: () => void
@@ -36,20 +18,6 @@ export function SettingsScreen({
   role,
   family,
   firebaseReady,
-  notificationsEnabled,
-  notificationsSupported,
-  notificationsBusy,
-  notificationsDenied,
-  onToggleNotifications,
-  parentAlertsEnabled,
-  parentAlertsBusy,
-  parentAlertsDenied,
-  parentAlertsSupported,
-  childName,
-  parentLabel,
-  onToggleParentAlerts,
-  onChangeChildName,
-  onChangeParentLabel,
   onCreateFamily,
   onJoinFamily,
   onLeaveFamily,
@@ -63,11 +31,7 @@ export function SettingsScreen({
         <div className="screen-head-row">
           <p className="eyebrow">Настройки</p>
           <div className="screen-head-actions">
-            <button
-              type="button"
-              className="btn ghost"
-              onClick={onGoHome}
-            >
+            <button type="button" className="btn ghost" onClick={onGoHome}>
               ← На главную
             </button>
           </div>
@@ -100,154 +64,6 @@ export function SettingsScreen({
           )}
         </div>
       </section>
-
-      {role === 'parent' ? (
-        <>
-          <section className="card">
-            <h2>Подпись в заданиях</h2>
-            <label className="field">
-              <span>От кого (род. падеж)</span>
-              <input
-                value={parentLabel}
-                onChange={(e) => onChangeParentLabel(e.target.value)}
-                placeholder="мамы"
-                maxLength={24}
-              />
-            </label>
-            <div className="row-gap" style={{ marginTop: 10 }}>
-              <button
-                type="button"
-                className={parentLabel === 'мамы' ? 'btn primary' : 'btn'}
-                onClick={() => onChangeParentLabel('мамы')}
-              >
-                мамы
-              </button>
-              <button
-                type="button"
-                className={parentLabel === 'папы' ? 'btn primary' : 'btn'}
-                onClick={() => onChangeParentLabel('папы')}
-              >
-                папы
-              </button>
-            </div>
-          </section>
-
-          <section className="card">
-            <div className="card-title-row">
-              <h2>Уведомления о ребёнке</h2>
-              <span className={parentAlertsEnabled ? 'pill' : 'pill muted'}>
-                {parentAlertsEnabled ? 'вкл' : 'выкл'}
-              </span>
-            </div>
-            <label className="field">
-              <span>Имя в уведомлениях</span>
-              <input
-                value={childName}
-                onChange={(e) => onChangeChildName(e.target.value)}
-                placeholder="Даня"
-                maxLength={24}
-              />
-            </label>
-            {!parentAlertsSupported ? (
-              <p className="hint" style={{ marginTop: 8 }}>
-                В браузере не работает — только в приложении на телефоне.
-              </p>
-            ) : null}
-            {parentAlertsDenied ? (
-              <p className="hint" style={{ marginTop: 8 }}>
-                Нет разрешения на уведомления. Включи их в настройках телефона для
-                приложения.
-              </p>
-            ) : null}
-            <ul className="status-list" style={{ marginTop: 10 }}>
-              <li>
-                <span className="status-mark" aria-hidden>
-                  ·
-                </span>
-                <span>
-                  {childName} сделал зарядку за … минут
-                </span>
-              </li>
-              <li>
-                <span className="status-mark" aria-hidden>
-                  ·
-                </span>
-                <span>{childName} заполнил дневник жевания</span>
-              </li>
-            </ul>
-            <p className="hint" style={{ marginTop: 8 }}>
-              Приходит даже если приложение закрыто. На Samsung: настройки →
-              батарея → Sheduler → без ограничений.
-            </p>
-            <div className="row-gap">
-              <button
-                type="button"
-                className={parentAlertsEnabled ? 'btn' : 'btn primary'}
-                disabled={parentAlertsBusy || !parentAlertsSupported}
-                onClick={() => onToggleParentAlerts(!parentAlertsEnabled)}
-              >
-                {parentAlertsBusy
-                  ? 'Секунду…'
-                  : parentAlertsEnabled
-                    ? 'Выключить уведомления'
-                    : 'Включить уведомления'}
-              </button>
-            </div>
-          </section>
-        </>
-      ) : (
-        <>
-          <section className="card">
-            <div className="card-title-row">
-              <h2>Напоминания</h2>
-              <span className={notificationsEnabled ? 'pill' : 'pill muted'}>
-                {notificationsEnabled ? 'вкл' : 'выкл'}
-              </span>
-            </div>
-            {!notificationsSupported ? (
-              <p className="hint" style={{ marginTop: 8 }}>
-                В браузере не работает — только в приложении на телефоне.
-              </p>
-            ) : null}
-            {notificationsDenied ? (
-              <p className="hint" style={{ marginTop: 8 }}>
-                Нет разрешения на уведомления. Включи их в настройках телефона для
-                приложения.
-              </p>
-            ) : null}
-            <ul className="status-list" style={{ marginTop: 10 }}>
-              {REMINDERS.map((r) => (
-                <li key={r.id}>
-                  <span className="status-mark" aria-hidden>
-                    ·
-                  </span>
-                  <span>
-                    {formatReminderTime(r.hour, r.minute)} — {r.title}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="hint" style={{ marginTop: 8 }}>
-              Эти напоминания стоят на телефоне и приходят, даже если приложение
-              закрыто.
-            </p>
-            <div className="row-gap">
-              <button
-                type="button"
-                className={notificationsEnabled ? 'btn' : 'btn primary'}
-                disabled={notificationsBusy || !notificationsSupported}
-                onClick={() => onToggleNotifications(!notificationsEnabled)}
-              >
-                {notificationsBusy
-                  ? 'Секунду…'
-                  : notificationsEnabled
-                    ? 'Выключить напоминания'
-                    : 'Включить напоминания'}
-              </button>
-            </div>
-          </section>
-        </>
-      )}
 
       <FamilySyncCard
         family={family}

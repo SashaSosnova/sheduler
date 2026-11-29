@@ -963,7 +963,7 @@ const BREATH = 'Дыхательная гимнастика (трейнер)'
 export const DEFAULT_EXERCISES: Exercise[] = [
   // —— Осанка ——
   {
-    id: 'hw34-p-head',
+    id: 'hw37-p-head',
     name: 'Вращения головой',
     group: POSTURE,
     durationSec: 0,
@@ -971,7 +971,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Спокойный темп.',
   },
   {
-    id: 'hw34-p-turtle',
+    id: 'hw37-p-turtle',
     name: 'Черепашка в домике',
     group: POSTURE,
     durationSec: 0,
@@ -979,16 +979,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: '',
   },
   {
-    id: 'hw34-p-heli',
-    name: 'Вертолёт',
-    group: POSTURE,
-    durationSec: 0,
-    reps: 'по 10 кругов в каждую сторону, затем другая рука',
-    notes:
-      'Одна рука прижата к груди, кисть второй — к плечу, локоть в сторону. Круговые вращения локтем.',
-  },
-  {
-    id: 'hw34-p-mech',
+    id: 'hw37-p-mech',
     name: 'Механизм с приседом',
     group: POSTURE,
     durationSec: 0,
@@ -997,7 +988,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
       'Руки в замке над головой ладошками вниз. Попеременно тянем локоть вниз, другую руку за голову. Когда руки снова вверх — неглубокий присед.',
   },
   {
-    id: 'hw34-p-ring',
+    id: 'hw37-p-ring',
     name: 'Колечко с приседом',
     group: POSTURE,
     durationSec: 0,
@@ -1006,7 +997,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
       'Руки в замке перед грудью. Поочерёдно сгибаем руку, тянем противоположное плечо в сторону, корпус скручиваем. На возвращение в исходное положение — присед.',
   },
   {
-    id: 'hw34-p-grow',
+    id: 'hw37-p-grow',
     name: 'Растём',
     group: POSTURE,
     durationSec: 0,
@@ -1014,15 +1005,15 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Руки в замке вверх к потолку, затем к груди — тянемся вперёд.',
   },
   {
-    id: 'hw34-p-dog',
-    name: 'Собака',
+    id: 'hw37-p-roly',
+    name: 'Неваляшка',
     group: POSTURE,
     durationSec: 0,
-    reps: '10 раз',
-    notes: 'Руки на поясе. Прогибаем грудь вперёд.',
+    reps: 'по 10 раз в каждую сторону',
+    notes: 'Короткие интенсивные наклоны из стороны в сторону.',
   },
   {
-    id: 'hw34-p-stretch',
+    id: 'hw37-p-stretch',
     name: 'Потягушки 2',
     group: POSTURE,
     durationSec: 0,
@@ -1031,7 +1022,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
       'Ноги на ширине плеч. Наклон влево: левая рука тянется вправо снизу у пояса, правая — влево над головой. Затем другая сторона.',
   },
   {
-    id: 'hw34-p-lambada',
+    id: 'hw37-p-lambada',
     name: 'Ламбада',
     group: POSTURE,
     durationSec: 0,
@@ -1039,7 +1030,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: '',
   },
   {
-    id: 'hw34-p-palms',
+    id: 'hw37-p-palms',
     name: 'Ладошки',
     group: POSTURE,
     durationSec: 0,
@@ -1047,9 +1038,9 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: '',
   },
 
-  // —— Артикуляция (без трейнера) ——
+  // —— Артикуляция ——
   {
-    id: 'hw34-a-smile',
+    id: 'hw37-a-smile',
     name: 'Удержание улыбки',
     group: ARTIC,
     durationSec: 60,
@@ -1057,7 +1048,15 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Удержать мышцы губ 1 минуту.',
   },
   {
-    id: 'hw34-a-brush',
+    id: 'hw37-a-open-smile-hold',
+    name: 'Удержание открытой улыбки',
+    group: ARTIC,
+    durationSec: 60,
+    reps: '',
+    notes: 'Удержать мышцы губ 1 минуту.',
+  },
+  {
+    id: 'hw37-a-brush',
     name: 'Чистим зубы',
     group: ARTIC,
     durationSec: 0,
@@ -1066,7 +1065,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
       'Кончиком языка по внутренней стороне верхних зубов: по часовой и против.',
   },
   {
-    id: 'hw34-a-bagel',
+    id: 'hw37-a-bagel',
     name: 'Бублик с удержанием',
     group: ARTIC,
     durationSec: 60,
@@ -1074,7 +1073,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Удержать мышцы губ 1 минуту.',
   },
   {
-    id: 'hw34-a-koko',
+    id: 'hw37-a-koko',
     name: 'Ко-ко-ко',
     group: ARTIC,
     durationSec: 0,
@@ -1082,7 +1081,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: '',
   },
   {
-    id: 'hw34-a-kiss',
+    id: 'hw37-a-kiss',
     name: 'Холодный поцелуй',
     group: ARTIC,
     durationSec: 60,
@@ -1090,15 +1089,15 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Удерживаем позу 1 минуту. Губы напряжены.',
   },
   {
-    id: 'hw34-a-eights',
+    id: 'hw37-a-eights',
     name: 'Восьмёрки',
     group: ARTIC,
     durationSec: 0,
-    reps: '15 раз',
+    reps: '25 раз',
     notes: 'Рот открыт в улыбке. Кончиком языка на твёрдом нёбе.',
   },
   {
-    id: 'hw34-a-knot',
+    id: 'hw37-a-knot',
     name: 'Узелок',
     group: ARTIC,
     durationSec: 60,
@@ -1106,7 +1105,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Удерживать 1 минуту.',
   },
   {
-    id: 'hw34-a-painter',
+    id: 'hw37-a-painter',
     name: 'Маляр',
     group: ARTIC,
     durationSec: 0,
@@ -1114,7 +1113,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Спокойный темп.',
   },
   {
-    id: 'hw34-a-pig',
+    id: 'hw37-a-pig',
     name: 'Пятачок',
     group: ARTIC,
     durationSec: 0,
@@ -1122,7 +1121,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Губы слегка вперёд, зубы сомкнуты, челюсть неподвижна.',
   },
   {
-    id: 'hw34-a-pendulum',
+    id: 'hw37-a-pendulum',
     name: 'Маятник',
     group: ARTIC,
     durationSec: 0,
@@ -1130,7 +1129,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: '',
   },
   {
-    id: 'hw34-a-open-smile',
+    id: 'hw37-a-open-smile',
     name: 'Улыбка, открытая с удержанием',
     group: ARTIC,
     durationSec: 60,
@@ -1138,7 +1137,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Удержать мышцы губ 1 минуту.',
   },
   {
-    id: 'hw34-a-swing-tongue',
+    id: 'hw37-a-swing-tongue',
     name: 'Качели (язык)',
     group: ARTIC,
     durationSec: 0,
@@ -1146,7 +1145,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Поочерёдно менять положение языка.',
   },
   {
-    id: 'hw34-a-chubby',
+    id: 'hw37-a-chubby',
     name: 'Толстячки',
     group: ARTIC,
     durationSec: 0,
@@ -1154,15 +1153,16 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: '',
   },
   {
-    id: 'hw34-a-needle',
+    id: 'hw37-a-needle',
     name: 'Иголочка',
     group: ARTIC,
-    durationSec: 30,
-    reps: '',
-    notes: 'Рот открыт. Острый напряжённый язык вытянут вперёд. Держим 30 секунд.',
+    durationSec: 10,
+    reps: '5 подходов',
+    notes:
+      'Рот открыт. Острый напряжённый язык вытянут вперёд. Держим на 10 счетов.',
   },
   {
-    id: 'hw34-a-grandma',
+    id: 'hw37-a-grandma',
     name: 'Бабка',
     group: ARTIC,
     durationSec: 60,
@@ -1170,7 +1170,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Губы затягиваем в открытый рот. Удерживаем 1 минуту.',
   },
   {
-    id: 'hw34-a-drum',
+    id: 'hw37-a-drum',
     name: 'Барабанщик',
     group: ARTIC,
     durationSec: 0,
@@ -1178,7 +1178,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: '',
   },
   {
-    id: 'hw34-a-skinny',
+    id: 'hw37-a-skinny',
     name: 'Худышки',
     group: ARTIC,
     durationSec: 0,
@@ -1186,7 +1186,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: '',
   },
   {
-    id: 'hw34-a-mushroom',
+    id: 'hw37-a-mushroom',
     name: 'Грибок с водой (наклоны головы)',
     group: ARTIC,
     durationSec: 0,
@@ -1195,7 +1195,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
       'Грибок с водой. Наклон влево, вправо, вперёд и назад — каждое положение на счёт до 5. Вода не должна убежать. В конце проглотить воду, не отпуская язык.',
   },
   {
-    id: 'hw34-a-accordion',
+    id: 'hw37-a-accordion',
     name: 'Гармошка',
     group: ARTIC,
     durationSec: 0,
@@ -1203,7 +1203,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Растягиваем подъязычную связку до лёгкой боли под языком.',
   },
   {
-    id: 'hw34-a-coachman',
+    id: 'hw37-a-coachman',
     name: 'Кучер',
     group: ARTIC,
     durationSec: 0,
@@ -1211,7 +1211,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Губы максимально расслаблены.',
   },
   {
-    id: 'hw34-a-ladder',
+    id: 'hw37-a-ladder',
     name: 'Чередование «Лесенка» — «Грибок»',
     group: ARTIC,
     durationSec: 0,
@@ -1220,25 +1220,17 @@ export const DEFAULT_EXERCISES: Exercise[] = [
       'Чашечка: верхняя губа → резцы → точка покоя, затем грибочек. Каждую позицию держать на 10 счетов.',
   },
   {
-    id: 'hw34-a-chew',
+    id: 'hw37-a-chew',
     name: 'Жуём воздух',
     group: ARTIC,
     durationSec: 0,
     reps: 'по 10 раз в каждую сторону',
     notes: 'Губы сжать. Имитация жевания, подбородок — круговые движения.',
   },
-  {
-    id: 'hw34-a-sail',
-    name: 'Чередование «Парус» — «Грибок»',
-    group: ARTIC,
-    durationSec: 0,
-    reps: '10 раз',
-    notes: 'Чередуем положение языка, контролируя кончик.',
-  },
 
   // —— Глотание ——
   {
-    id: 'hw34-s-saliva',
+    id: 'hw37-s-saliva',
     name: 'Глотание слюны',
     group: SWALLOW,
     durationSec: 0,
@@ -1246,7 +1238,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Губы сомкнуты, зубы в прикусе. Утро / день / вечер.',
   },
   {
-    id: 'hw34-s-water-trainer',
+    id: 'hw37-s-water-trainer',
     name: 'Глотаем воду в трейнере',
     group: SWALLOW,
     durationSec: 0,
@@ -1254,7 +1246,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: '',
   },
   {
-    id: 'hw34-s-water-rinse',
+    id: 'hw37-s-water-rinse',
     name: 'Глотаем воду через полоскание',
     group: SWALLOW,
     durationSec: 0,
@@ -1262,17 +1254,25 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Кончик языка зажат между зубов.',
   },
   {
-    id: 'hw34-s-sail',
-    name: 'Глотаем слюну в положении «парус»',
+    id: 'hw37-s-sail',
+    name: 'Глотание слюны в положении «Парус»',
     group: SWALLOW,
     durationSec: 0,
-    reps: '5 раз',
+    reps: '3 раза',
     notes: '',
+  },
+  {
+    id: 'hw37-s-sips',
+    name: 'Глотание маленькими порциями',
+    group: SWALLOW,
+    durationSec: 0,
+    reps: '3 раза',
+    notes: '5 глотков на 1 набор воды.',
   },
 
   // —— Дыхание (трейнер) ——
   {
-    id: 'hw34-b-breathe',
+    id: 'hw37-b-breathe',
     name: 'Дышим',
     group: BREATH,
     durationSec: 0,
@@ -1280,7 +1280,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Дышим носом.',
   },
   {
-    id: 'hw34-b-nostril',
+    id: 'hw37-b-nostril',
     name: 'Попеременное дыхание каждой ноздрей',
     group: BREATH,
     durationSec: 0,
@@ -1288,16 +1288,15 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Короткий спокойный вдох одной ноздрёй, выдох другой.',
   },
   {
-    id: 'hw34-b-walk',
-    name: 'Шагаем',
+    id: 'hw37-b-drivers',
+    name: 'Погонщики',
     group: BREATH,
     durationSec: 0,
-    reps: '4 подхода',
-    notes:
-      'Шагаем, не дыша. Пауза — и снова, стараясь сделать больше шагов, чем в прошлый раз.',
+    reps: '12 подходов по 8 раз',
+    notes: '',
   },
   {
-    id: 'hw34-b-stomp',
+    id: 'hw37-b-stomp',
     name: 'Топотушки',
     group: BREATH,
     durationSec: 0,
@@ -1305,7 +1304,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Руки вверх; на вдохе тело вниз, на выдохе поднимаемся руками по телу.',
   },
   {
-    id: 'hw34-b-crow',
+    id: 'hw37-b-crow',
     name: 'Ворона',
     group: BREATH,
     durationSec: 0,
@@ -1313,7 +1312,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Вдох короткий и быстрый, выдох медленный и длинный.',
   },
   {
-    id: 'hw34-b-gun',
+    id: 'hw37-b-gun',
     name: 'Пулемёт',
     group: BREATH,
     durationSec: 0,
@@ -1321,7 +1320,7 @@ export const DEFAULT_EXERCISES: Exercise[] = [
     notes: 'Нужны 2–3 ватных диска. Сдувать выдохом через нос поочерёдно.',
   },
   {
-    id: 'hw34-b-hamster',
+    id: 'hw37-b-hamster',
     name: 'Хомяк',
     group: BREATH,
     durationSec: 180,
@@ -2016,6 +2015,17 @@ export function workoutDurationSec(
   )
 }
 
+/** Full workout credit for a calendar day (parent history). */
+export function isExerciseDayDone(data: AppData, date: string): boolean {
+  const day = normalizeDayLog(date, data.days[date])
+  if (day.workoutFinishedAt != null) return true
+  if (Boolean(day.mustDo.exercise)) return true
+  const routine = activeExercises(data.exercises)
+  return (
+    routine.length > 0 && routine.every((e) => Boolean(day.exercisesDone[e.id]))
+  )
+}
+
 /** Elapsed chew seconds from first filled cell to save, if tracked. */
 export function chewDurationSec(entry: {
   startedAt?: number
@@ -2346,27 +2356,6 @@ export function markAllExercisesDone(
   return normalizeDayLog(day.date, {
     ...day,
     exercisesDone,
-    exercisePartial: false,
-    ...flags,
-  })
-}
-
-/** Parent: grant exercise star without full routine (keeps child's exercisesDone). */
-export function markExercisesPartialCredit(day: DayLog): DayLog {
-  const flags = applyMustDoFlags(day, { exercise: true })
-  return normalizeDayLog(day.date, {
-    ...day,
-    exercisePartial: true,
-    workoutFinishedAt: null,
-    ...flags,
-  })
-}
-
-/** Parent: clear exercise star / partial credit (does not wipe exercisesDone). */
-export function clearExercisesCredit(day: DayLog): DayLog {
-  const flags = applyMustDoFlags(day, { exercise: false })
-  return normalizeDayLog(day.date, {
-    ...day,
     exercisePartial: false,
     ...flags,
   })

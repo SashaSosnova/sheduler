@@ -49,7 +49,7 @@ export function ScreenHeadActions({
         >
           <img
             className="settings-sticker"
-            src="./nav/settings.png?v=18"
+            src="./nav/settings.png?v=20"
             alt=""
             draggable={false}
           />
